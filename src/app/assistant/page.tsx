@@ -2,25 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Card, SectionTitle, Badge, Callout } from "@/components/ui";
+import { answerLocally } from "@/lib/localAssistant";
+import { SITE_FAQ, TOPIC_LIST_TEXT } from "@/lib/siteDataFaq";
 
 interface Msg {
   role: "user" | "model";
   text: string;
+  /** True when the answer came from the on-device set rather than a model. */
+  local?: boolean;
 }
 
 const starters = [
+  "What should the offer carry as the unit electricity cost?",
+  "What unit potable water cost applies?",
+  "What evaporation rate in mm/yr should the pond be sized on?",
+  "What distance and elevation to the evaporation pond should be priced?",
+  "What minimum and maximum wastewater temperature should the design use?",
+  "Give me all five site-data answers in one view.",
   "Why does Option 1 fail the river discharge limits, and what would fix it?",
-  "Draft clarification CL-003 to ABG with a requested response date.",
-  "Justify the RO vendor recommendation to MRC in three paragraphs.",
   "Which items can RAMSIS manufacture and what must be bought, and why?",
-  "Explain the aeration blower sizing to a non-process reviewer.",
-  "What are the top five risks in the make scope?",
-  "Summarise the two design-basis contradictions that carry cost impact.",
-  "Write the technical query for the missing silica limit in the inlet analysis.",
 ];
 
 const NOTE =
-  "Answers are grounded in this dossier only — the calculation sheets, equipment register, vendor list analysis and estimate. The assistant is instructed not to invent vendors, clauses or prices.";
+  "The five site-data answers are computed in the browser from a fixed answer set — the value to adopt, its basis, the sensitivity and the clarification to send. No model is called for them. Other questions are grounded in the dossier only: calculation sheets, equipment register, vendor analysis and estimate.";
 
 export default function AssistantPage() {
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -48,6 +52,17 @@ export default function AssistantPage() {
     setInput("");
     const next: Msg[] = [...messages, { role: "user", text: question }];
     setMessages(next);
+
+    // Site-data questions are answered on-device from the reviewed answer set:
+    // no model, no API key, no network request. This runs first so those
+    // answers never leave the browser.
+    const local = answerLocally(question);
+    if (local) {
+      setError(null);
+      setMessages([...next, { role: "model", text: local.text, local: true }]);
+      return;
+    }
+
     setBusy(true);
     try {
       const res = await fetch("/api/ai/chat", {
@@ -57,7 +72,12 @@ export default function AssistantPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? `Request failed with HTTP ${res.status}.`);
+        if (!config?.configured) {
+          // No model available: stay local and show what can be answered.
+          setMessages([...next, { role: "model", text: TOPIC_LIST_TEXT, local: true }]);
+        } else {
+          setError(data.error ?? `Request failed with HTTP ${res.status}.`);
+        }
       } else {
         setMessages([...next, { role: "model", text: data.text }]);
       }
@@ -72,10 +92,11 @@ export default function AssistantPage() {
 
   return (
     <div className="space-y-5">
-      <SectionTitle eyebrow="Section 9" title="Gemini engineering assistant">
-        A grounded chat over this dossier. The server injects the full project context — blended inlet analysis,
-        every calculation result, the equipment register, vendor rules and the estimate — into each request, so
-        answers stay consistent with the numbers on the other pages.
+      <SectionTitle eyebrow="Section 9" title="Engineering assistant">
+        Two answer paths in one place. The five site-data requests — electricity, potable water, evaporation, pond route
+        and wastewater temperature — are answered on-device from this project's own reviewed answer set: no model, no
+        key, no network call. Everything else falls through to the dossier-grounded model, which receives the blended
+        inlet analysis, every calculation result, the equipment register, vendor rules and the estimate.
       </SectionTitle>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -83,15 +104,17 @@ export default function AssistantPage() {
           {config ? (config.configured ? `Live · ${config.model}` : "Not configured") : "Checking…"}
         </Badge>
         <Badge tone="slate">Server-side key only</Badge>
+        <Badge tone="green">Site data on-device · no model</Badge>
         <Badge tone="slate">Transcript kept in the browser session</Badge>
       </div>
 
       {notConfigured && (
-        <Callout title="Gemini is not configured on this deployment" tone="amber">
-          Add <span className="font-mono text-mist-300">GEMINI_API_KEY</span> as a server-side secret (never with a{" "}
-          <span className="font-mono">NEXT_PUBLIC_</span> prefix, which would expose it to the browser) and restart
-          the app. The assistant calls the Gemini REST API directly from a route handler — no other service or key is
-          involved.
+        <Callout title="Site data needs no key — open questions need the model key" tone="amber">
+          The five site-data questions are answered in the browser and work with no key, no model and no network. For
+          open questions over the dossier, add <span className="font-mono text-mist-300">GEMINI_API_KEY</span> as a
+          server-side secret (never with a <span className="font-mono">NEXT_PUBLIC_</span> prefix, which would expose
+          it to the browser) and restart the app. The static mirror on GitHub Pages has no server, so only the
+          on-device answers work there.
         </Callout>
       )}
 
@@ -119,7 +142,14 @@ export default function AssistantPage() {
                   }`}
                 >
                   {m.role === "model" && (
-                    <div className="mb-1 text-[9.5px] uppercase tracking-[0.14em] text-teal-400">Assistant</div>
+                    <div className="mb-1 flex flex-wrap items-center gap-2 text-[9.5px] uppercase tracking-[0.14em] text-teal-400">
+                      Assistant
+                      {m.local && (
+                        <span className="rounded bg-teal-500/15 px-1.5 py-px text-[8.5px] tracking-[0.1em] text-teal-300">
+                          on-device · no model
+                        </span>
+                      )}
+                    </div>
                   )}
                   {m.text}
                 </div>
@@ -207,6 +237,31 @@ export default function AssistantPage() {
               <li>All 18 calculation sheets and the full equipment register</li>
               <li>The cost model and its stated assumptions</li>
             </ul>
+          </Card>
+
+          <Card className="p-3.5">
+            <div className="flex items-center justify-between">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-mist-400">On-device</div>
+              <span className="rounded bg-teal-500/15 px-1.5 py-px font-mono text-[8.5px] uppercase tracking-[0.1em] text-teal-300">
+                no model
+              </span>
+            </div>
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-mist-400">
+              Fixed answers to the five RFQ data requests: the value to adopt, the evidence behind it, the sensitivity
+              and the clarification text. Computed in the browser, never sent to a model.
+            </p>
+            <div className="mt-2 space-y-1.5">
+              {SITE_FAQ.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => send(t.canonical)}
+                  disabled={busy}
+                  className="w-full rounded border border-line/70 bg-ink-900/40 px-2.5 py-1.5 text-left text-[11px] leading-snug text-mist-300 transition-colors hover:border-teal-500/40 hover:text-mist-200 disabled:opacity-50"
+                >
+                  {t.title}
+                </button>
+              ))}
+            </div>
           </Card>
         </div>
       </div>

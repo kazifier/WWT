@@ -120,6 +120,7 @@ export function ViewToggle() {
       return;
     }
     setError(false);
+    setPin("");
     setAsking(true);
   };
 
@@ -139,12 +140,12 @@ export function ViewToggle() {
 
   return (
     <div
-      className="flex items-center gap-1.5"
+      className="flex max-w-full flex-wrap items-center justify-end gap-1.5"
       role="group"
       aria-label="View mode"
     >
       {asking ? (
-        <form onSubmit={submit} className="flex items-center gap-1.5">
+        <form onSubmit={submit} className="flex max-w-full flex-wrap items-center justify-end gap-1.5">
           <input
             autoFocus
             type="password"
@@ -156,9 +157,16 @@ export function ViewToggle() {
               setPin(e.target.value.replace(/\D/g, ""));
               setError(false);
             }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setAsking(false);
+                setPin("");
+                setError(false);
+              }
+            }}
             placeholder="6-digit PIN"
             aria-label="Internal view PIN"
-            className={`w-[104px] rounded border bg-ink-900 px-2 py-[3px] text-center font-mono text-[11px] tracking-[0.25em] text-mist-200 placeholder:tracking-normal placeholder:text-mist-400/60 focus:outline-none ${
+            className={`w-[100px] rounded border bg-ink-900 px-2 py-[3px] text-center font-mono text-[11px] tracking-[0.25em] text-mist-200 placeholder:tracking-normal placeholder:text-mist-400/60 focus:outline-none ${
               error ? "border-rust" : "border-line focus:border-teal-500"
             }`}
           />
@@ -171,6 +179,7 @@ export function ViewToggle() {
           <button
             type="button"
             title="Cancel"
+            aria-label="Cancel PIN entry"
             onClick={() => {
               setAsking(false);
               setPin("");
@@ -185,7 +194,7 @@ export function ViewToggle() {
           )}
         </form>
       ) : (
-        <div className="flex items-center gap-0.5 rounded border border-line bg-ink-900/80 p-0.5">
+        <div className="flex shrink-0 items-center gap-0.5 rounded border border-line bg-ink-900/80 p-0.5">
           {(
             [
               {

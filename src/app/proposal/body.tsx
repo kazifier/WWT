@@ -298,10 +298,13 @@ export default function ProposalBody() {
     <CommercialPage title="Techno-commercial offer — editable draft">
       <div className="space-y-4">
         <SectionTitle eyebrow="Section 12" title="Techno-commercial offer — editable draft and preview">
-          The offer follows the layout of the Ramsis sample: cover letter, Technical Proposal and Commercial
-          Proposal. The Pricing Schedule is filled from the option estimates, so it moves with the cost model.
-          Edit any heading, paragraph, list item or table cell, preview the result, then download it as DOCX or
-          PDF. Edits are kept in this browser only; the original values stay one click away.
+          The offer keeps the Ramsis sample layout — cover letter, Technical Proposal and Commercial Proposal —
+          and takes the depth and section order of the Technomak technical proposal: per-unit process sections
+          with design data, site conditions, codes, mechanical basis, control, electrical, piping, civil,
+          quality, scope, exclusions and annexures. Section numbers, text and commercial terms are Ramsis. The
+          design data and the Pricing Schedule are filled from the calculation model, so they move with the cost
+          model. Edit any heading, paragraph, list item or table cell, preview the result, then download it as
+          DOCX or PDF. Edits are kept in this browser only; the original values stay one click away.
         </SectionTitle>
 
         <div className="flex flex-wrap items-center gap-2">

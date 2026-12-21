@@ -1,12 +1,11 @@
 /**
- * On-device answer set for the five RFQ site-data requests.
+ * Reviewed answers for the five RFQ site-data requests.
  *
- * This is deliberately not a language model. Each entry is a fixed, reviewed
- * answer: the value to carry in the bid, the evidence behind it, the
- * sensitivity that decides whether it matters, and the sentence to send the
- * client. The matcher in ./localAssistant.ts only decides which entry applies,
- * so an answer can never drift from what is written here and nothing is
- * invented at run time.
+ * Each entry is fixed text: the value to carry in the bid, the evidence
+ * behind it, the sensitivity that decides whether it matters, and the
+ * clarification to send the client. The assistant page renders them as
+ * anchored cards — no model and no matcher sit between the reader and this
+ * text.
  *
  * Rates, tariffs and climatology are public Iraqi data, cited per entry.
  */
@@ -19,12 +18,8 @@ export interface FaqSource {
 export interface SiteFaqEntry {
   id: string;
   title: string;
-  /** The question as it should be asked, used for the sidebar buttons. */
-  canonical: string;
   /** Headline value to carry in the technical offer. */
   adopt: string;
-  /** Match terms, lowercase. Weighted by the matcher. */
-  keywords: string[];
   /** Answer paragraphs, rendered in order. */
   body: string[];
   /** Clarification to issue to the client. */
@@ -36,27 +31,7 @@ export const SITE_FAQ: SiteFaqEntry[] = [
   {
     id: "electricity",
     title: "1. Unit electricity cost",
-    canonical: "What unit electricity cost should the offer carry, and on what basis?",
     adopt: "USD 0.10/kWh at 8,000 h/yr — cross-checked against the 60 IQD/kWh industrial tariff",
-    keywords: [
-      "electricity",
-      "electric",
-      "power",
-      "tariff",
-      "kwh",
-      "kw",
-      "iqd",
-      "energy",
-      "generation",
-      "feeder",
-      "supply",
-      "grid",
-      "utility",
-      "unit",
-      "rate",
-      "cost",
-      "opex",
-    ],
     body: [
       "Two prices exist for Iraqi power and they differ by about 2.5 times. The official industrial tariff is a flat 60 IQD/kWh, roughly USD 0.041 at the official rate and USD 0.046 at the market rate, set by the Ministry of Electricity and unchanged for years. It is a subsidised figure: the ministry recovers only a fraction of what supply costs it.",
       "A treatment package inside a refinery battery limit is rarely billed at that tariff. Where the grid cannot guarantee continuity, the owner charges its internal generation or IPP cost, which sits at about USD 0.07 to 0.11/kWh, and the plant carries its own reliability provision on top.",
@@ -72,27 +47,7 @@ export const SITE_FAQ: SiteFaqEntry[] = [
   {
     id: "potable-water",
     title: "2. Unit potable water cost",
-    canonical: "What unit potable water cost applies, and does it drive the operating cost?",
     adopt: "90–150 IQD/m³ ≈ USD 0.07–0.11/m³ if piped; trucked water is a separate quotation",
-    keywords: [
-      "potable",
-      "water",
-      "water cost",
-      "m3",
-      "cubic",
-      "municipal",
-      "tanker",
-      "trucked",
-      "mwd",
-      "tariff",
-      "unit",
-      "rate",
-      "cost",
-      "make-up",
-      "makeup",
-      "demin",
-      "fresh",
-    ],
     body: [
       "The municipal tariff for business and government users is 90 to 150 IQD/m³, about USD 0.07 to 0.11/m³, against a real operating cost of roughly 155 IQD/m³ (USD 0.13) — the tariff is subsidised well below cost.",
       "The rate is not the lever here, the source is. Potable water on this package feeds safety showers and eyewash, reagent and polymer make-up, seal water and the laboratory: on the order of 10 to 20 m³/d. At tariff that is a few hundred dollars a year, invisible in the opex. If the same volume has to be trucked, the local tanker market sets the price at an order of magnitude above tariff, and it becomes worth 20 to 40 times as much.",
@@ -108,26 +63,7 @@ export const SITE_FAQ: SiteFaqEntry[] = [
   {
     id: "evaporation",
     title: "3. Evaporation rate for pond sizing",
-    canonical: "What evaporation rate in mm/yr should the pond be sized on?",
     adopt: "2,300 mm/yr Class A pan × 0.7 pan coefficient = 1.60 m/yr net, after the RFQ's 7 mm/yr rainfall",
-    keywords: [
-      "evaporation",
-      "evaporate",
-      "evap",
-      "pond",
-      "pan",
-      "mm",
-      "annual",
-      "sizing",
-      "size",
-      "area",
-      "hectare",
-      "lining",
-      "climatology",
-      "net",
-      "summer",
-      "rainfall",
-    ],
     body: [
       "The process sheet uses 2,300 mm/yr Class A pan with a 0.7 pan coefficient, giving 1,610 mm of open-water evaporation, less the 7 mm/yr average rainfall the RFQ itself states at section 2, for a net 1.60 m/yr. Pan is not pond, and the coefficient is what converts one to the other.",
       "Regional records bracket that pan figure: Karbala at 2,984 mm/yr, Al-Hilla at 2,268 mm/yr, and Penman open-water estimates for central and southern Iraq of 1,900 to 2,000 mm/yr, with observational studies citing roughly 2,000 mm. So 2,300 mm pan is mid-range, not pessimistic.",
@@ -145,28 +81,7 @@ export const SITE_FAQ: SiteFaqEntry[] = [
   {
     id: "pond-route",
     title: "4. Pond distance and elevation from the package",
-    canonical: "What distance and elevation from the WWTP package to the evaporation pond should be priced?",
     adopt: "Client-only data — priced at 500 m route, 10 m net lift, DN250 line, 2 × 100 % transfer pumps",
-    keywords: [
-      "distance",
-      "elevation",
-      "pond",
-      "route",
-      "length",
-      "lift",
-      "head",
-      "level",
-      "grade",
-      "plot",
-      "u9",
-      "transfer",
-      "pump",
-      "piping",
-      "layout",
-      "far",
-      "how far",
-      "location",
-    ],
     body: [
       "No public source answers this: it comes from the plot plan, and it is the one item on the list that cannot be closed without the client. It sets the reject transfer pump head, the pipe class and length, whether any gravity flow is available, and therefore a large share of the Option 2 mechanical and piping cost.",
       "Three things are needed together, because any one alone is useless: the horizontal route length from the WWTP battery limit to the pond inlet, the finished grade at both ends (the difference, not the absolute levels), and the pond operating and maximum water levels, which define the real static lift.",
@@ -180,25 +95,7 @@ export const SITE_FAQ: SiteFaqEntry[] = [
   {
     id: "temperature",
     title: "5. Wastewater minimum and maximum temperature",
-    canonical: "What minimum and maximum wastewater temperature should the design use?",
     adopt: "15 °C minimum / 35 °C maximum, 38 °C alarm — but check whether any stream is hotter",
-    keywords: [
-      "temperature",
-      "temp",
-      "degree",
-      "deg",
-      "celsius",
-      "hot",
-      "cold",
-      "winter",
-      "summer",
-      "thermal",
-      "cooling",
-      "cooler",
-      "influent",
-      "stream",
-      "nitrification",
-    ],
     body: [
       "Design range 15 °C minimum to 35 °C maximum, with a 38 °C alarm. The minimum governs nitrification, which slows with temperature and needs a longer sludge age, so sizing the basins on a warm average is the classic way to miss the ammonia limit in February. The maximum governs aeration and settling: dissolved oxygen saturation falls as water warms, so the same blowers deliver less oxygen exactly when the load peaks.",
       "The literature is consistent with that window. Metcalf and Eddy give 3 to 27 °C as the US mean-annual span but specifically report 30 to 35 °C for Africa and the Middle East; mesophilic activity degrades above 35 °C and collapses around 39 °C, so 35 °C is a real process limit and not a convention.",
@@ -212,14 +109,3 @@ export const SITE_FAQ: SiteFaqEntry[] = [
     ],
   },
 ];
-
-/** Compact overview used when the question spans more than one item. */
-export const SITE_FAQ_SUMMARY_TITLE = "The five site-data items in one view";
-
-export const TOPIC_LIST_TEXT = [
-  "This assistant answers the five RFQ site-data requests on-device — no model, no API key, no network call:",
-  "",
-  ...SITE_FAQ.map((e) => `${e.title} — ${e.adopt}`),
-  "",
-  "Ask any of them, or all of them at once. For questions beyond site data, the dossier-grounded model answers if it is configured.",
-].join("\n");

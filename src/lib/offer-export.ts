@@ -266,7 +266,31 @@ export function buildPdf(model: OfferModel): Blob {
   const need = (h: number) => {
     if (y + h > BOTTOM) newPage();
   };
-  const wrap = (text: string, width: number): string[] => doc.splitTextToSize(text, width) as string[];
+  // jsPDF core fonts use WinAnsi; map the few symbols outside it so edits
+  // typed in the browser cannot break the PDF.
+  const pdfSafe = (text: string): string => {
+    let out = "";
+    for (const ch of text) {
+      const c = ch.codePointAt(0)!;
+      if (ch === "≤") out += "max. ";
+      else if (ch === "≥") out += "min. ";
+      else if (ch === "≈") out += "about ";
+      else if (ch === "→") out += "->";
+      else if (ch === "−" || ch === "–") out += "-";
+      else if (ch === "—") out += " - ";
+      else if ("₀₁₂₃₄₅₆₇₈₉".includes(ch)) out += String("₀₁₂₃₄₅₆₇₈₉".indexOf(ch));
+      else if ("⁰¹²³⁴⁵⁶⁷⁸⁹".includes(ch)) out += String("⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(ch));
+      else if (ch === "⁻") out += "-";
+      else if (ch === "⁺") out += "+";
+      else if (ch === "²") out += "2";
+      else if (ch === "³") out += "3";
+      else if (c <= 0x7e || (c >= 0xa0 && c <= 0xff)) out += ch;
+      else out += "?";
+    }
+    return out;
+  };
+  const wrap = (text: string, width: number): string[] =>
+    doc.splitTextToSize(pdfSafe(text), width) as string[];
 
   const drawTable = (headRow: string[], rows: string[][], widths?: number[], note?: string) => {
     const cols = headRow.length;
@@ -409,13 +433,13 @@ export function buildPdf(model: OfferModel): Blob {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.6);
     doc.setTextColor(...hex(MUTED));
-    doc.text(RUNNING_HEAD, M, 36);
-    doc.text(`${model.meta.ref}  |  ${model.meta.date}`, W - M, 36, { align: "right" });
+    doc.text(pdfSafe(RUNNING_HEAD), M, 36);
+    doc.text(pdfSafe(`${model.meta.ref}  |  ${model.meta.date}`), W - M, 36, { align: "right" });
     doc.setDrawColor(...hex(RULE));
     doc.setLineWidth(0.5);
     doc.line(M, 42, W - M, 42);
     doc.line(M, H - 44, W - M, H - 44);
-    doc.text(RUNNING_FOOT, M, H - 32);
+    doc.text(pdfSafe(RUNNING_FOOT), M, H - 32);
     doc.text(`Page ${i} of ${pages}`, W - M, H - 32, { align: "right" });
   }
 

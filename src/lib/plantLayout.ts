@@ -169,7 +169,7 @@ const baseParts: PlantPart[] = [
 
   // --- Area 99: Utilities & Electrical ---
   { id: "CP-9901", label: "Air / utility compressor", kind: "rack", area: "99", x: 58, z: 22, w: 8, d: 5, h: 2.5, zone: "Unclassified", color: partColors.rack, designCode: "API 673", makeBuy: "buy" },
-  { id: "PCS-9901", label: "Control room building", kind: "building", area: "99", x: 58, z: 4, w: 14, d: 10, h: 5, zone: "Unclassified", color: partColors.building, makeBuy: "make" },
+  { id: "PCS-9901", label: "Control room building", kind: "building", area: "99", x: 58, z: 4, w: 14, d: 10, h: 5, zone: "Unclassified", color: partColors.building, designCode: "IEC 61131-3", makeBuy: "make" },
   { id: "MCC-9901", label: "MCC panel (80kA)", kind: "electrical", area: "99", x: 58, z: -10, w: 8, d: 4, h: 3.5, zone: "Unclassified", color: partColors.electrical, designCode: "IEC 61439", makeBuy: "buy" },
   { id: "TR-9901", label: "MV/LV transformer (ONAN)", kind: "electrical", area: "99", x: 48, z: -10, w: 5, d: 4, h: 4.5, zone: "Unclassified", color: partColors.electrical, designCode: "IEC 60076", makeBuy: "buy" },
   { id: "SW-9901", label: "MV switchgear (31.5kA)", kind: "electrical", area: "99", x: 51, z: -16, w: 4, d: 2, h: 3.5, zone: "Unclassified", color: partColors.electrical, designCode: "IEC 62271", makeBuy: "buy" },

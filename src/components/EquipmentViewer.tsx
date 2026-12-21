@@ -833,9 +833,34 @@ export function EquipmentViewer({ part }: { part: PlantPart }) {
         </DimContext.Provider>
         <OrbitControls target={[0, part.h * 0.45, 0]} enableDamping maxPolarAngle={Math.PI / 2.02} />
       </Canvas>
-      <div className="pointer-events-none absolute left-3 top-2 font-mono text-[10.5px] text-mist-400">
-        {part.id} · {part.w.toFixed(1)} × {part.d.toFixed(1)} × {part.h.toFixed(1)} m ·{" "}
-        {(part.w * part.d).toFixed(1)} m² footprint
+      <div className="pointer-events-none absolute left-3 top-2 space-y-0.5 text-[10.5px] text-mist-400">
+        <div className="font-mono">
+          <span className="text-teal-300">{part.id}</span> · {part.label}
+        </div>
+        <div className="font-mono">
+          {part.w.toFixed(1)} × {part.d.toFixed(1)} × {part.h.toFixed(1)} m ·{" "}
+          {(part.w * part.d).toFixed(1)} m² footprint
+        </div>
+      </div>
+      <div className="pointer-events-none absolute right-3 top-2 flex max-w-[55%] flex-wrap justify-end gap-1.5 text-[10px]">
+        {part.designCode && (
+          <span className="rounded border border-amber-l/50 bg-ink-950/85 px-1.5 py-0.5 font-mono text-amber-l">
+            {part.designCode}
+          </span>
+        )}
+        <span
+          className="rounded border bg-ink-950/85 px-1.5 py-0.5"
+          style={{ borderColor: zoneColor[part.zone], color: zoneColor[part.zone] }}
+        >
+          {part.zone}
+        </span>
+        {part.makeBuy && (
+          <span
+            className={`rounded border bg-ink-950/85 px-1.5 py-0.5 ${part.makeBuy === "make" ? "border-teal-500/60 text-teal-300" : "border-violet-400/60 text-violet-300"}`}
+          >
+            {part.makeBuy === "make" ? "Ramsis manufacture" : "Vendor purchase"}
+          </span>
+        )}
       </div>
     </div>
     </CanvasBoundary>

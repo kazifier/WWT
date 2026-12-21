@@ -117,7 +117,10 @@ export default function ModelPage() {
           Switch on <span className="text-amber-l">Dimensions</span> for per-item dimension lines (length, width,
           diameter and height in metres) plus the overall plot dimensions; <span className="text-teal-300">Tags</span>{" "}
           shows the equipment tag and description, and the zone overlay carries the hazardous-area class from drawing
-          B047-ABG-03-PR-LAY-0001 Rev 4.
+          B047-ABG-03-PR-LAY-0001 Rev 4. Each item sits on a base marker that shows make or buy:{" "}
+          <span className="text-emerald-300">green = Ramsis Bahrain manufacture</span>,{" "}
+          <span className="text-violet-300">violet = purchased from approved vendor</span>. Use the{" "}
+          <span className="text-emerald-300">Make / buy</span> button to show or hide the markers and legend.
         </p>
         <PlantModel />
       </section>
@@ -430,7 +433,7 @@ export default function ModelPage() {
           <li>{partCounts.racks} pipe racks ({nf(partCounts.rackLength_m, 0)} m) carrying the runs, with the supports the MTO counts.</li>
           <li>Hazardous area colour rings per IEC 60079 / drawing B047-ABG-03-PR-LAY-0001 Rev 4 Note 17: Zone 0 (red), Zone 1 (amber), Zone 2 (teal), Unclassified (grey).</li>
           <li>Each item tagged with its design code from the BOD documents (e.g. "ASME VIII Div.1", "API 610", "IEC 62271", "TEMA R / API 660").</li>
-          <li>Make/buy indicator: green = Ramsis Bahrain manufacture, violet = purchased from approved vendor.</li>
+          <li>Make/buy indicator on every modelled item: green base marker = Ramsis Bahrain manufacture, violet base marker = purchased from approved vendor, with the same colours in the legend, the tag label dot and the item card.</li>
         </ul>
         <h3 className="mt-3 text-[12.5px] font-semibold text-mist-200">What it deliberately omits</h3>
         <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-mist-400">

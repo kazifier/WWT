@@ -69,6 +69,12 @@ export interface PlantPart {
   makeBuy?: 'make' | 'buy';
 }
 
+/** Make / buy indicator colours: green = Ramsis manufacture, violet = vendor purchase. */
+export const makeBuyColor: Record<"make" | "buy", string> = {
+  make: "#34d399",
+  buy: "#a78bfa",
+};
+
 export const zoneColor: Record<Zone, string> = {
   "Zone 0": "#d2703f",
   "Zone 1": "#e0a94a",

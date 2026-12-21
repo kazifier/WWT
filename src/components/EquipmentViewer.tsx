@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Grid, Edges } from "@react-three/drei";
 import * as THREE from "three";
-import { zoneColor, type PlantPart } from "@/lib/plantLayout";
+import { zoneColor, makeBuyColor, type PlantPart } from "@/lib/plantLayout";
 import { Dim, DimContext } from "@/components/Dim3";
 import { CanvasBoundary } from "@/components/CanvasBoundary";
 
@@ -821,6 +821,31 @@ export function EquipmentViewer({ part }: { part: PlantPart }) {
           position={[0, 0, 0]}
         />
         <CameraFit p={part} />
+        {part.makeBuy && (
+          <mesh
+            position={[0, part.kind === "pump" || part.kind === "mixer" ? 0.14 : 0.04, 0]}
+            rotation={[-Math.PI / 2, 0, 0]}
+          >
+            {part.kind === "tank" || part.kind === "clarifier" ? (
+              <circleGeometry args={[Math.max(part.w, part.d) / 2 + 0.9, 48]} />
+            ) : (
+              <planeGeometry
+                args={[
+                  part.kind === "pump" || part.kind === "mixer" ? part.w * 2.8 : part.w + 1.2,
+                  part.kind === "pump" || part.kind === "mixer" ? part.d * 2.8 : part.d + 1.2,
+                ]}
+              />
+            )}
+            <meshBasicMaterial
+              color={makeBuyColor[part.makeBuy]}
+              transparent
+              opacity={0.65}
+              depthWrite={false}
+              polygonOffset
+              polygonOffsetFactor={-1}
+            />
+          </mesh>
+        )}
         <DimContext.Provider value={dimValue}>
           {Component ? (
             <Component p={part} />
@@ -856,7 +881,7 @@ export function EquipmentViewer({ part }: { part: PlantPart }) {
         </span>
         {part.makeBuy && (
           <span
-            className={`rounded border bg-ink-950/85 px-1.5 py-0.5 ${part.makeBuy === "make" ? "border-teal-500/60 text-teal-300" : "border-violet-400/60 text-violet-300"}`}
+            className={`rounded border bg-ink-950/85 px-1.5 py-0.5 ${part.makeBuy === "make" ? "border-emerald-400/60 text-emerald-300" : "border-violet-400/60 text-violet-300"}`}
           >
             {part.makeBuy === "make" ? "Ramsis manufacture" : "Vendor purchase"}
           </span>

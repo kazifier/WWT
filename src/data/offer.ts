@@ -230,10 +230,10 @@ export function buildOffer(): OfferModel {
   );
   ul(
     "Inlet: CDU 50 m³/h, oil storage 80 m³/h, process drain 250 m³/h and chemical drain 120 m³/h, at the conditions of Table 5.3.",
-    "Permeate: 385 m³/h to the raw-water RO header (tie-in TI-05).",
-    "Concentrate: 165 m³/h to the evaporation pond (tie-in TI-06).",
-    "Recovered oil: to the refinery slop system; dewatered sludge cake: to skips at the battery limit.",
-    "Utilities at the battery limit: electrical power at the package main incoming breaker, potable and service water, and the drain for backwash and CIP neutralisation.",
+    "Permeate: 385 m³/h to the raw-water RO header at the battery limit.",
+    "Concentrate: 165 m³/h to the evaporation pond at the battery limit.",
+    "Dewatered sludge cake: to skips at the battery limit.",
+    "Utilities at the battery limit: electrical power at the package main incoming breaker, and potable and service water.",
   );
 
   h3("5.2 Design criteria");
@@ -243,14 +243,14 @@ export function buildOffer(): OfferModel {
       ["Normal capacity", "500 m³/h (12,000 m³/d)", "RFQ §4"],
       ["Design flow", "550 m³/h (all units sized on this flow)", "RFQ §17 overdesign"],
       ["Operating flexibility", "50 % to 110 % of design capacity", "RFQ §17"],
-      ["Operation", "Continuous, 24 h/d, 8,760 h/yr", "RFQ"],
-      ["Wastewater temperature", "15 °C to 35 °C operating; alarm at 38 °C", "RFQ §2"],
+      ["Operation", "Continuous, 24 h/d, 8,760 h/yr", "Design basis"],
+      ["Wastewater temperature", "15 °C to 35 °C operating; alarm at 38 °C", "Site data answer; confirm per-stream temperatures"],
       ["Design ambient", "55 °C; minimum -8 °C adopted; black-bulb 85 °C", "BOD-0001 §6.1 / BOD-0002 §6; CL-001"],
       ["Seismic design", "UBC 1997, Ca 0.12, Cv 0.18, I = 1.25 (more onerous basis)", "BOD-0001 §6.3; CL-002"],
       ["Design wind speed", "44 m/s, 3-second gust", "RFQ §2"],
       ["Design life", "20 years minimum, continuous duty", "BOD-0001 §7 / BOD-0002 §7"],
       ["Hazardous area", "Zone 0 open basins and oily water; Zone 2 enclosed modules; IIB T3", "HAC drawing Rev 4, Notes 14 and 17"],
-      ["Odour control", "2,500 m³/h air, 40 kg/h H2S peak", "RFQ §7 chemical drain"],
+      ["Odour control", "2,500 m³/h air, 40 kg/h H2S peak", "Register V-1010; RFQ §7 chemical drain H2S"],
     ],
     [26, 44, 30],
   );
@@ -268,7 +268,7 @@ export function buildOffer(): OfferModel {
       ),
     ],
     [24, 10, 12, 12, 13, 13, 16],
-    "Blend computed from the four stream flows of RFQ §7. Sulphide has no numeric outlet limit in the RFQ (CL-004).",
+    "Blend computed from the four stream flows of RFQ §7. Sulphide has no numeric river-discharge limit in RFQ §8 (CL-004).",
   );
 
   h3("5.4 Treated water requirements and predicted quality");
@@ -286,13 +286,13 @@ export function buildOffer(): OfferModel {
       ["Sulphate", "mg/L", limit("Sulphate"), `about ${n0(permSo4)}`],
       ["Reactive silica (SiO2)", "mg/L", limit("Reactive silica (SiO₂)"), "set by RO recovery; feed not stated (CL-009)"],
       ["Iron", "mg/L", limit("Iron"), `about ${permFe}`],
-      ["Sulphide", "mg/L", limit("Sulphide"), "nil after oxidation"],
+      ["Sulphide", "mg/L", limit("Sulphide"), "max. 0.1 (design adopted; CL-004)"],
       ["Ammonium (NH4)", "mg/L", limit("Ammonium (NH₄)"), `about ${permNh4}`],
-      ["Residual chlorine", "mg/L", limit("Residual chlorine"), "nil; bisulphite trim"],
-      ["Acid consumption (pH 4.8)", "mg/L as CaCO3", limit("Acid consumption (pH 4.8)"), "below limit (alkalinity removed)"],
-      ["TDS", "mg/L", "VTA", `about ${n0(P.membrane.permeateTDS)}`],
-      ["TSS / BOD5 / COD", "mg/L", "VTA", "max. 1 / 2 / 100 (CL-005)"],
-      ["Oil and grease", "mg/L", "VTA", "max. 0.5"],
+      ["Residual chlorine", "mg/L", limit("Residual chlorine"), "max. 2 (design adopted)"],
+      ["Acid consumption (pH 4.8)", "mg/L as CaCO3", limit("Acid consumption (pH 4.8)"), "max. 3 (design adopted)"],
+      ["TDS", "mg/L", "VTA", `about ${n0(P.membrane.permeateTDS)}; offered max. 1,000 (CL-005)`],
+      ["TSS / BOD5 / COD", "mg/L", "VTA", "max. 5 / 10 / 100 (CL-005)"],
+      ["Oil and grease", "mg/L", "VTA", "to be agreed (CL-005)"],
     ],
     [26, 16, 20, 38],
     "The membrane warranty and the performance guarantee are written on the predicted column. COD is predicted at about " + n0(permCod) + " mg/L on the 95 % rejection basis.",
@@ -302,8 +302,8 @@ export function buildOffer(): OfferModel {
   ul(
     `Pre-treatment by neutralisation, API separation, CPI and DAF: the blend carries ${n0(B.og)} mg/L oil and grease with a pH swing from 2.2 to 11.8 in the chemical drain. Removing free and emulsified oil before biology protects the biomass and the membranes.`,
     `Activated sludge with nitrification at SRT ${n0(P.biological.srt_d)} days and MLSS ${n0(P.biological.mlss)} mg/L with a pre-denitrification zone: robust, proven at this scale, and it brings the blend from ${n0(B.bod)} mg/L BOD, ${n0(B.cod)} mg/L COD and ${n1(B.nh3)} mg/L NH3 to the tertiary feed quality.`,
-    "Multimedia filtration and GAC: silt and phenol polishing ahead of the membranes; GAC protects the UF and RO from organic fouling and gives a second barrier for phenol.",
-    `Ultrafiltration at 55 L/m²·h ahead of the RO: removes colloids and bacteria, sets the RO silt density index, and allows the RO to run at ${n0(P.membrane.roFlux)} L/m²·h with a conventional 20 bar design.`,
+    "Multimedia filtration and GAC: solids and phenol polishing ahead of the membranes; GAC protects the UF and RO from organic fouling and gives a second barrier for phenol.",
+    `Ultrafiltration at 55 L/m²·h ahead of the RO: removes colloids and bacteria, protects the RO from colloidal fouling, and allows the RO to run at ${n0(P.membrane.roFlux)} L/m²·h with a conventional 20 bar design.`,
     `RO at ${Math.round(P.membrane.roRecovery * 100)} % recovery: the lowest-cost route to the RFQ §9 chloride, sulphate and TDS limits. Recovery is limited by reactive silica and hardness (CL-009). The concentrate (${n0(P.membrane.roReject)} m³/h, about ${n0(P.membrane.concentrateTDS)} mg/L TDS) goes to the lined pond, sized on the site evaporation rate.`,
     "Alternatives evaluated: Option 1 (discharge to the river, subject to CL-003), Option 2R (MVR brine concentrator with a reduced pond) and Option 3 (zero liquid discharge) are priced on the same basis in the Commercial Proposal.",
   );
@@ -319,7 +319,7 @@ export function buildOffer(): OfferModel {
       ["AG-1001A/B", "Neutralisation tank agitators", "2 × 7.5 kW", "Flash mixing for pH control"],
       ["V-1010", "H2S odour control scrubber", "1 × 2,500 m³/h air, packed tower", "40 kg/h H2S peak"],
       ["T-9002 / T-9003", "Caustic and acid storage tanks", "1 + 1 × 32 m³, lined carbon steel", "45 % NaOH; acid-resistant lining"],
-      ["B-3001A/B", "API separator", "2 trains, 28.2 × 4.1 × 2.5 m each, chain skimmers", "550 m³/h design; 150 µm droplet"],
+      ["B-3001A/B", "API separator", "2 trains, 28.2 × 4.1 × 2.5 m each, chain scrapers", "550 m³/h design; 150 µm droplet"],
       ["CPI-3001A/B", "Corrugated plate interceptor", "2 units, 46 plates each, 110 m² total", "5 m³/m²·h plate loading"],
       ["DAF-3001A/B", "Dissolved air flotation units (saturators SK-3001)", "2 units, 154 m² total", `550 m³/h plus ${n0(P.oilRemoval.dafRecycle_m3h)} m³/h recycle`],
       ["T-2001A/B", "Equalisation tanks", "2 × 2,200 m³, Ø 20 m × 7.0 m", "8 h at 550 m³/h; 4,400 m³ total"],
@@ -328,7 +328,7 @@ export function buildOffer(): OfferModel {
       ["P-2002A/B", "DAF recycle pumps", "2 × 222 m³/h at 65 m, 55 kW", "API 610"],
       ["TK-4001A/B/C", "Aeration tanks", "3 × 3,000 m³, 6 m side water depth", "SRT 20 d; MLSS 4,000 mg/L"],
       ["BL-4001A/B/C", "Process air blowers", "3 (2 duty + 1 standby), 577 m³/h at 65 kPa, 12 kW each", "1,154 m³/h process air"],
-      ["DF-4001", "Fine-bubble diffuser grid", "1,800 × 9 inch EPDM discs", "6 m submergence"],
+      ["DF-4001", "Fine-bubble diffuser grid", "1,800 EPDM diffusers", "6 m submergence; 25 % SOTE"],
       ["AG-4001A-D", "Anoxic zone mixers", "4 × 11 kW", "Pre-denitrification"],
       ["CL-5001A/B", "Final clarifiers", "2 × Ø 22.5 m; 795 m² total", "SOR 0.69 m/h at 550 m³/h"],
       ["P-5001A/B/C", "Return activated sludge pumps", "3 (2 duty + 1 standby), 550 m³/h at 15 m, 30 kW each", "100 % RAS ratio"],
@@ -347,7 +347,7 @@ export function buildOffer(): OfferModel {
       ["CP-9901", "Instrument air compressors", "2 × 600 Nm³/h at 8 bar, 45 kW", "Package and valve actuation air"],
       ["GEN-9901", "Standby generator", "500 kW", "Black start for blowers and RO HP pump"],
       ["PCS-9901 / MCC-9901 / TR-9901", "PLC/HMI, MCC and transformer", `IEC 61131-3 / IEC 61439 / IEC 60076 — ${n1(loadSummary.transformer_kVA)} MVA` , "See sections 9 and 10"],
-      ["PS-9901", "Package piping and valves", "About 4,800 m, 2 inch to 24 inch", "See section 11"],
+      ["PS-9901", "Pipe spools, supports and platforms", "About 4,800 m, 2 inch to 24 inch", "See section 11"],
     ],
     [17, 26, 30, 27],
   );
@@ -377,7 +377,7 @@ export function buildOffer(): OfferModel {
     [36, 64],
   );
   p(
-    "Each tank has duplicate pH analysers with a PID loop on the dosing pumps; a fault in one analyser puts the loop on the other and alarms, it does not dose on a single reading. Caustic is drawn from T-9002 (32 m³, 45 % NaOH) and acid from T-9003 (32 m³, acid-resistant lining). The neutralised drain overflows to the oil removal train.",
+    "Each tank has a pH analyser (AT-9001, 2 units) on a PID loop with the caustic and acid dosing pumps. Caustic is drawn from T-9002 (32 m³, 45 % NaOH) and acid from T-9003 (32 m³, 98 % H2SO4, acid-resistant lining). The neutralised drain overflows to the oil removal train.",
   );
 
   h3("7.2 Oil removal — API separator, CPI and DAF");
@@ -391,7 +391,7 @@ export function buildOffer(): OfferModel {
       ["API 421 droplet / rise velocity", `150 µm / ${n2(P.oilRemoval.riseVelocity_mm_s)} mm/s`],
       ["Horizontal velocity", `at or below ${n2(P.oilRemoval.horizontalVelocity_mm_s)} mm/s`],
       ["Cross-sectional area", `${n1(P.oilRemoval.crossArea_m2)} m²`],
-      ["Separator trains", `${P.oilRemoval.trains} × (L ${n1(P.oilRemoval.length_m)} × W ${n1(P.oilRemoval.width_m)} × D ${n1(P.oilRemoval.depth_m)} m), with chain skimmers`],
+      ["Separator trains", `${P.oilRemoval.trains} × (L ${n1(P.oilRemoval.length_m)} × W ${n1(P.oilRemoval.width_m)} × D ${n1(P.oilRemoval.depth_m)} m), with chain scrapers`],
       ["Retention time", `${n1(P.oilRemoval.hrt_min)} min per train`],
       ["CPI", `${P.oilRemoval.cpiPlates} plates per unit, 2 units, ${n0(P.oilRemoval.cpiArea_m2)} m² total, 5 m³/m²·h`],
       ["DAF", `${P.oilRemoval.dafUnits} units, ${n0(P.oilRemoval.dafArea_m2)} m² total, 5 m³/m²·h`],
@@ -401,12 +401,12 @@ export function buildOffer(): OfferModel {
     [36, 64],
   );
   p(
-    "Oil collected by the skimmers goes to the refinery slop system. Separator and DAF bottoms go to the oily sludge treatment. Coagulant (792 kg/d) is dosed ahead of the DAF and polymer (39.6 kg/d) on the float; recycle pumps P-2002A/B deliver the saturated recycle at 65 m head.",
+    "Separator and DAF oil and bottoms go to the oily sludge treatment (section 7.9). Coagulant (792 kg/d) is dosed ahead of the DAF and polymer (39.6 kg/d) on the float; recycle pumps P-2002A/B deliver the saturated recycle at 65 m head.",
   );
 
   h3("7.3 Equalisation");
   p(
-    "Two mixed tanks absorb the flow and load swings of the four upstream streams and give the biological train a steady feed. The volume is set by the 8 h retention required to damp the refinery batch discharges, with a floating oil skimmer on each tank.",
+    "Two mixed tanks absorb the flow and load swings of the four upstream streams and give the biological train a steady feed. The volume is set by the 8 h retention required to damp the refinery batch discharges.",
   );
   table(
     ["Design data", "Value"],
@@ -422,7 +422,7 @@ export function buildOffer(): OfferModel {
 
   h3("7.4 Biological treatment");
   p(
-    `Three aeration tanks in series form a conventional activated sludge plant with nitrification and a pre-denitrification zone. At an SRT of ${n0(P.biological.srt_d)} days the nitrifiers are retained with a margin over the minimum SRT at the 15 °C feed temperature, and the mixed liquor is held at ${n0(P.biological.mlss)} mg/L.`,
+    `Three aeration tanks form a conventional activated sludge plant with nitrification and a pre-denitrification zone. At an SRT of ${n0(P.biological.srt_d)} days the nitrifiers are retained with a margin over the minimum SRT at the 35 °C design water temperature, and the mixed liquor is held at ${n0(P.biological.mlss)} mg/L.`,
   );
   table(
     ["Design data", "Value"],
@@ -431,25 +431,25 @@ export function buildOffer(): OfferModel {
       ["Retention time", `${n1(P.biological.hrt_h)} h at 550 m³/h`],
       ["Sludge age (SRT) / MLSS", `${n0(P.biological.srt_d)} d / ${n0(P.biological.mlss)} mg/L`],
       ["F/M ratio / observed yield", `${P.biological.fm.toFixed(2)} kg BOD per kg MLSS·d / ${P.biological.yObs.toFixed(2)}`],
-      ["BOD load", `${n0(P.biological.bodLoad_kgd)} kg/d at ${n0(P.biological.bodIn)} mg/L BOD`],
+      ["BOD load", `${n0(P.biological.bodLoad_kgd)} kg/d at ${n0(B.bod * 0.85)} mg/L BOD to biology (15 % removed upstream)`],
       ["Waste sludge production", `${n0(P.biological.sludge_kgd)} kg dry solids/d`],
       ["Oxygen demand", `Carbonaceous ${n0(P.biological.o2_carbon_kgd)} + nitrification ${n0(P.biological.o2_nitrif_kgd)} - denitrification credit ${n0(P.biological.o2_denitCredit_kgd)} kg/d`],
       ["Actual / standard oxygen transfer", `AOR ${n1(P.biological.aor_kgh)} kg/h; SOTR ${n0(P.biological.sotr_kgh)} kg/h`],
       ["Process air", `${n0(P.biological.air_m3h)} m³/h`],
       ["Blowers", `BL-4001A/B/C, 3 (2 duty + 1 standby), ${n0(P.biological.blowerFlow_m3h)} m³/h at 65 kPa, ${n1(P.biological.blowerPower_kW)} kW each`],
-      ["Diffusers", "DF-4001, 1,800 × 9 inch EPDM fine-bubble discs at 6 m submergence"],
+      ["Diffusers", "DF-4001, 1,800 EPDM fine-bubble diffusers at 6 m submergence, 25 % SOTE"],
       ["Anoxic zone mixers", "AG-4001A-D, 4 × 11 kW"],
       ["Ammonia", `Inlet ${n1(P.biological.nh3In)} mg/L NH3; outlet ${n1(P.biological.nh3Out)} mg/L`],
     ],
     [36, 64],
   );
   p(
-    "The anoxic zone receives the returned sludge and an internal recycle from the aerobic zone, which supplies the denitrification credit shown above and recovers alkalinity. Nutrient phosphorus (52.8 kg/d) is dosed to the aeration tank; caustic from T-9002 trims the pH if the alkalinity falls. Dissolved oxygen is held at 2 mg/L by a control loop on the blowers, with the standby blower starting on failure of a duty unit.",
+    "The anoxic zone receives the returned sludge and an internal recycle from the aerobic zone, which supplies the denitrification credit shown above. Nutrient phosphorus (52.8 kg/d) is dosed to the aeration tank. Dissolved oxygen is held at 2 mg/L by a control loop on the blowers, with the standby blower starting on failure of a duty unit.",
   );
 
   h3("7.5 Final clarification");
   p(
-    "Two centre-feed clarifiers separate the mixed liquor; the thickened underflow returns to the biological train as return activated sludge and the surplus is wasted to the thickener.",
+    "Two suction-scraper clarifiers separate the mixed liquor; the thickened underflow returns to the biological train as return activated sludge and the surplus is wasted to the thickener.",
   );
   table(
     ["Design data", "Value"],
@@ -465,7 +465,7 @@ export function buildOffer(): OfferModel {
 
   h3("7.6 Tertiary filtration and GAC polishing");
   p(
-    "Four pressure filters polish the clarifier overflow and two granular activated carbon adsorbers follow for phenol and residual organics. Together they set the silt density index required by the ultrafiltration and give a second barrier for phenol ahead of the membranes.",
+    "Four pressure filters polish the clarifier overflow and two granular activated carbon adsorbers follow for phenol and residual organics. They protect the ultrafiltration and give a second barrier for phenol ahead of the membranes.",
   );
   table(
     ["Design data", "Value"],
@@ -481,7 +481,7 @@ export function buildOffer(): OfferModel {
 
   h3("7.7 Ultrafiltration");
   p(
-    "Four ultrafiltration skids remove colloids, bacteria and suspended matter from the filtered water and hold the silt density index of the RO feed within the membrane warranty. The membranes are PVDF hollow fibre, cleaned in place by the CIP skid.",
+    "Four ultrafiltration skids remove colloids, bacteria and suspended matter from the filtered water ahead of the RO. The membranes are PVDF outside-in, cleaned in place by CIP-7001.",
   );
   table(
     ["Design data", "Value"],
@@ -497,7 +497,7 @@ export function buildOffer(): OfferModel {
 
   h3("7.8 Reverse osmosis");
   p(
-    "Six RO racks with 822 spiral-wound elements produce the permeate. At 70 % recovery the feed of 550 m³/h gives 385 m³/h of permeate at about 121 mg/L TDS and 165 m³/h of concentrate at about 13,467 mg/L TDS. The recovery is limited by reactive silica and hardness (CL-009); the 20 bar feed pressure and the 18 L/m²·h average flux are set on that basis.",
+    "Six RO racks in a two-stage array with 822 elements produce the permeate. At 70 % recovery the feed of 550 m³/h gives 385 m³/h of permeate at about 121 mg/L TDS and 165 m³/h of concentrate at about 13,467 mg/L TDS. The recovery is limited by reactive silica and hardness (CL-009); the 20 bar feed pressure and the 18 L/m²·h average flux are set on that basis.",
   );
   table(
     ["Design data", "Value"],
@@ -511,18 +511,18 @@ export function buildOffer(): OfferModel {
       ["Permeate TDS / concentrate TDS", `${n0(P.membrane.permeateTDS)} mg/L / ${n0(P.membrane.concentrateTDS)} mg/L`],
       ["High pressure pumps", `P-7001A/B, 550 m³/h at 204 m, 390 kW, MV drive, API 610`],
       ["Energy recovery", `ER-7001 pressure exchanger, recovers 35 % of the HP pump energy`],
-      ["Dosing", `Antiscalant ${n1(P.chemical.antiscalant_kgd)} kg/d; sodium hypochlorite ${n1(P.chemical.naclo_kgd)} kg/d; bisulphite trim`],
-      ["Cleaning", "CIP-7001 shared with the UF; cartridge filtration ahead of each HP pump"],
+      ["Dosing", `Antiscalant ${n1(P.chemical.antiscalant_kgd)} kg/d; sodium hypochlorite ${n1(P.chemical.naclo_kgd)} kg/d`],
+      ["Cleaning", "CIP-7001 shared with the UF"],
     ],
     [36, 64],
   );
   p(
-    "Permeate is dosed for pH correction and sent to the raw-water RO header at tie-in TI-05. The concentrate is transferred to the evaporation pond at TI-06. The RO skids are in an enclosed module, Zone 2 IIB T3, with ventilation and gas detection; the HP pumps are driven at 3.3 kV on the MV board.",
+    "Permeate is sent to the raw-water RO header at the battery limit. The concentrate is transferred to the evaporation pond. The RO skids are in an enclosed module, Zone 2 IIB T3; the HP pumps are driven at 3.3 kV on the MV board.",
   );
 
   h3("7.9 Sludge treatment");
   p(
-    `The package produces ${n0(P.sludge.total_dry_kgd)} kg/d of dry solids: ${n0(P.sludge.bio_kgd)} kg/d of surplus biological sludge and ${n0(P.sludge.oily_kgd)} kg/d of oily sludge from the separator, DAF and neutralisation stages. The two sludges are handled separately, thickened, conditioned with polymer and dewatered on decanter centrifuges to a 25 % cake.`,
+    `The package produces ${n0(P.sludge.total_dry_kgd)} kg/d of dry solids: ${n0(P.sludge.bio_kgd)} kg/d of surplus biological sludge and ${n0(P.sludge.oily_kgd)} kg/d of oily sludge from the oil removal stages (API separator, CPI and DAF). The sludges are thickened in T-8001, conditioned with polymer and dewatered on decanter centrifuges to a 25 % cake.`,
   );
   table(
     ["Design data", "Value"],
@@ -532,26 +532,26 @@ export function buildOffer(): OfferModel {
       ["Dewatering", `CF-8001A/B, ${P.sludge.centrifugeUnits} decanter centrifuges (1 duty + 1 standby), 55 kW each, 552 kg DS/h each`],
       ["Cake", `${n1(P.sludge.cake_t_d)} t/d at 25 % dry solids`],
       ["Feed pumps / polymer", "P-8001A/B, 35 m³/h; SK-8001 polymer make-up, 2 skids, 0.1 % solution"],
-      ["Cake handling", "Screw conveyors to skips at the battery limit; disposal by the Company"],
+      ["Cake handling", "Cake discharge to skips at the battery limit; disposal by the Company"],
     ],
     [36, 64],
   );
 
   h3("7.10 Chemical storage and dosing");
   p(
-    "Eight dosing skids with a metering pump set each cover the chemical demand of the train. Storage for caustic and acid is in the two 32 m³ tanks T-9002 and T-9003; the remaining chemicals are bought in drums or IBCs on bunded pallets. Consumption below is the calculated daily demand at 550 m³/h.",
+    "Eight dosing skids with a metering pump set each cover the chemical demand of the train. Storage for caustic and acid is in the two 32 m³ tanks T-9002 and T-9003; the remaining chemicals are stored in the tanks of the dosing skids. Consumption below is the calculated daily demand at 550 m³/h.",
   );
   table(
     ["Chemical", "Duty", "Consumption"],
     [
       ["Coagulant", "DAF feed", `${n0(P.chemical.coagulant_kgd)} kg/d`],
       ["Polymer", "DAF float and sludge conditioning", `${n1(P.chemical.polymer_kgd)} kg/d`],
-      ["Hydrogen peroxide", "Sulphide oxidation and phenol polishing", `${n0(P.chemical.h2o2_kgd)} kg/d`],
+      ["Hydrogen peroxide", "Sulphide oxidation", `${n0(P.chemical.h2o2_kgd)} kg/d`],
       ["Nutrient (phosphorus)", "Biological growth", `${n1(P.chemical.nutrientP_kgd)} kg/d`],
       ["Antiscalant", "RO feed", `${n1(P.chemical.antiscalant_kgd)} kg/d`],
-      ["Sodium hypochlorite", "Membrane biocide and CIP", `${n1(P.chemical.naclo_kgd)} kg/d`],
+      ["Sodium hypochlorite", "Odour scrubber, membrane biocide and CIP", `${n1(P.chemical.naclo_kgd)} kg/d`],
       ["Caustic (45 % NaOH)", "Neutralisation and pH control, CIP", `Up to ${n1(P.neutralisation.naoh_kgh)} kg/h NaOH at worst-case pH; storage T-9002, 32 m³`],
-      ["Acid (H2SO4)", "Neutralisation and pH control, CIP", `Up to ${n1(P.neutralisation.h2so4_kgh)} kg/h H2SO4 at worst-case pH; storage T-9003, 32 m³`],
+      ["Acid (98 % H2SO4)", "Neutralisation and pH correction, CIP", `Up to ${n1(P.neutralisation.h2so4_kgh)} kg/h H2SO4 at worst-case pH; storage T-9003, 32 m³`],
     ],
     [20, 36, 44],
     "Dosing skids SK-9001 to SK-9008; dosing pumps DP-1001/1002 on the neutralisation loops. First fill of chemicals is by the Company.",
@@ -568,7 +568,7 @@ export function buildOffer(): OfferModel {
       ["Net evaporation", `${n1(P.evaporation.netEvap_m_yr * 1000)} mm/yr (2,300 mm pan × 0.70 - 7 mm rain)`],
       ["Surface area at balance", `${n1(P.evaporation.area_ha)} ha`],
       ["Gross area with 20 % freeboard", `${n1(P.evaporation.areaWithFreeboard_ha)} ha`],
-      ["Liner", "1.5 mm HDPE on prepared subgrade, perimeter bund and access"],
+      ["Liner", "1.5 mm HDPE liner with perimeter bund; earthworks included"],
       ["Concentrate TDS", `About ${n0(P.membrane.concentrateTDS)} mg/L`],
       ["Location", "Outside plot U9; land, permits and salt removal by the Company"],
     ],
@@ -583,7 +583,7 @@ export function buildOffer(): OfferModel {
       ["Motor voltage", `LV 380–400 V; MV 3.3 kV from 132 kW (CL-006); MV running load ${n0(loadSummary.mvLoad)} kW`],
       ["Standby power", "GEN-9901 diesel generator, 500 kW, black start for the blowers and the RO HP pump (CL-007)"],
       ["Instrument air", "CP-9901, 2 × 600 Nm³/h at 8 bar, 45 kW each (1 duty + 1 standby)"],
-      ["Service and potable water", "At the battery limit; filter backwash, UF backwash and CIP make-up"],
+      ["Service and potable water", "At the battery limit; potable water for safety showers, reagent make-up and seal water; process water for filter and UF backwash and CIP make-up"],
       ["Chemicals", "Table 7.10; first fill by the Company"],
       ["Sludge cake", `${n1(P.sludge.cake_t_d)} t/d to skips at the battery limit`],
     ],
@@ -596,32 +596,32 @@ export function buildOffer(): OfferModel {
     "Rotating equipment: pumps to API 610, mechanical seals to API 682, dosing pumps to API 675; motors to IEC 60034.",
     "Piping to ASME B31.3; pipe classes and materials to B047-ABG-99-PP-SPE-0002 Rev 2 and the Piping Design Basis.",
     "Oil removal train sized to API 421 (150 µm droplet, horizontal velocity not above 15.24 mm/s).",
-    "Wet and sour service materials to NACE MR0103: 316L for wetted parts in chloride service; rubber-lined or coated carbon steel where the duty allows; PVDF UF membranes; polyamide RO membranes.",
+    "Wet and sour service materials to NACE MR0103: 316L for wetted parts in chloride service; rubber-lined or coated carbon steel where the duty allows; PVDF UF membranes; RO elements in FRP pressure vessels.",
     "Minimum design metal temperature: -10 °C for carbon steel, set by the -8 °C minimum ambient adopted in CL-001, with impact testing to BOD-0001.",
     "Structural design: wind 44 m/s (ASCE 7-2010, 180 km/h basic, exposure C, Kd 0.6); seismic anchorage to UBC 1997, Ca 0.12, I = 1.25 (CL-002).",
-    "Design life 20 years minimum, continuous duty, for all equipment other than maintainable and replaceable components (BOD-0001 §7).",
+    "Design life 20 years minimum, continuous duty (BOD-0001 §7 / BOD-0002 §7).",
     "Noise not more than 85 dB(A) at 1 m from rotating equipment; painting to 2024B047-ABG-DIW-45-QC-SPC-001; insulation to B047-ABG-99-ME-SPE-0014.",
     "Hazardous area compliance to the HAC drawing Rev 4: Zone 0, Cat. 1G, Ex ia for open basins and oily-water equipment; Zone 2 IIB T3, Ex ec or Ex d, for enclosed modules; Zone 1 for sumps and pits.",
   );
 
   h2("9. Instrumentation and control");
   p(
-    "The package is controlled by a PLC with HMI (PCS-9901, IEC 61131-3) in the package control room, with a hardwired and protocol interface to the refinery DCS. Field instruments are 4–20 mA with HART; hazardous area instruments are Ex ia for Zone 0 and Ex ec for Zone 2.",
+    "The package is controlled by a PLC with HMI (PCS-9901, IEC 61131-3) in the package control room, with an interface to the refinery DCS. Field instruments are 4–20 mA with HART; instruments are Ex ia IIC T4, with Ex d IIC T6 gas detectors and position switches.",
   );
   ul(
-    "Process analysers AI-9901 to AI-9914 (14 units): pH, ORP, conductivity, turbidity, dissolved oxygen, ammonia, residual chlorine, sulphide and oil on water, with sample systems.",
-    "Neutralisation: duplicate pH analysers per tank, PID on the caustic and acid dosing pumps, alarm on analyser deviation.",
-    "Biological train: dissolved oxygen loop on the blowers, blower duty/standby changeover, aeration tank level and MLSS monitoring.",
-    "Membrane train: flux, pressure and conductivity per rack; HP pump trip on low suction pressure or high concentrate pressure; permeate conductivity alarm and divert.",
-    "Dosing skids: flow-proportional dosing from the inlet flowmeter; tank level and bund level alarms.",
-    "Sludge: thickener blanket level, centrifuge feed torque and polymer ratio control.",
-    "Power and auxiliaries: MCC status, generator start on loss of supply, instrument air pressure alarm, HVAC and gas detection in the enclosed modules.",
-    "FAT of the PLC: I/O checks, loop simulation, alarm and interlock test with the approved cause and effect matrix; loop checks on site during commissioning.",
+    "Process analysers AI-9901 to AI-9914 (14 units): pH, ORP, conductivity, turbidity, dissolved oxygen, ammonia, residual chlorine, sulphide, oil on water and TOC.",
+    "Neutralisation: pH analysers AT-9001 (2 units) with a PID loop on the caustic and acid dosing pumps.",
+    "Biological train: dissolved oxygen DO-4002/4003 on the blowers, blower status and surge switch ZS-4001, aeration air flow FT-4001, basin level LT-4006, mixed liquor pH, ORP and temperature AT-4004, AT-4005 and TT-4007.",
+    "Membrane train: UF permeate flow FT-7001, UF transmembrane pressure PDT-7002, RO feed flow FT-7003, RO permeate conductivity CT-7004, RO HP pump discharge pressure PT-7005 (SIL 2) and speed reference FY-7001.",
+    "Dosing: caustic and acid dosing flow FT-9004/9005 and tank level LT-9002/9003; dosing follows the equalised effluent flow FT-2001.",
+    "Sludge: thickener level LT-8001, sludge transfer flow FT-8002 and centrifuge vibration VT-8003/8004.",
+    "Power and auxiliaries: instrument air header pressure PT-9901 and filter differential pressure PDT-9902; generator start on loss of supply GEN-9901; HVAC / pressurisation HV-9901 and gas detection in the oil-removal area GD-3001/3002 (LEL) and GD-3003 (H2S).",
+    "PLC/HMI function test: I/O checks, loop simulation and alarm and interlock test; loop checks on site during commissioning.",
   );
 
   h2("10. Electrical");
   p(
-    "Electrical design follows B047-ABG-99-EL-BOD-0001, NFPA 70 / NEC and the local Iraqi statutory requirements. Motors to IEC 60034, IP55, class F insulation, rated for the 55 °C site ambient; MCC to IEC 61439; transformer to IEC 60076.",
+    "Electrical design follows B047-ABG-99-EL-BOD-0001 and the IEC standards of the design basis (IEC 60034, IEC 60364, IEC 61439, IEC 60079, IEC 62305). Motors to IEC 60034, IP55, class F insulation, rated for the 55 °C site ambient; MCC to IEC 61439; transformer to IEC 60076.",
   );
   table(
     ["Load summary", "Value"],
@@ -630,7 +630,7 @@ export function buildOffer(): OfferModel {
       ["Installed load", `${n0(loadSummary.installed)} kW`],
       ["MV running load (3.3 kV)", `${n0(loadSummary.mvLoad)} kW`],
       ["Maximum demand, common train (0.85 diversity)", `${n0(loadSummary.demand)} kW`],
-      ["UF / RO train addition", "521 kW (RO HP pumps, ER, CIP, UF pumps)"],
+      ["UF / RO train addition", "521 kW (RO high-pressure pumps and auxiliary loads)"],
       ["Total demand, Option 2", `${n0(comp2.power_kW)} kW`],
       ["Transformer TR-9901", `${n1(loadSummary.transformer_kVA)} MVA`],
       ["Standby generator GEN-9901", "500 kW, black start"],
@@ -638,9 +638,9 @@ export function buildOffer(): OfferModel {
     [46, 54],
   );
   ul(
-    "LV 380–400 V; MV 3.3 kV for motors from 132 kW (CL-006). LV motors direct on line up to 50 kW, soft starter from 50 kW; MV motors on the 3.3 kV board.",
+    "LV 380–400 V; MV 3.3 kV for motors from 132 kW (CL-006). Soft starters for 50–131 kW motors per RFQ §11.2; MV motors on the 3.3 kV board.",
     "Installed standby on critical duty (feed, recycle, RO high pressure, oxidant dosing, blowers) and one installed spare per train elsewhere with warehouse spare rotables (CL-007).",
-    "Ex-rated equipment to the zone of the location; earthing and lightning protection to EL-BOD-0001; package lighting, small power and HVAC distribution from MCC-9901.",
+    "Ex-rated equipment to the zone of the location; earthing and lightning protection to EL-BOD-0001; package lighting LP-9901/9902 and small power distribution from PCC-9901.",
   );
 
   h2("11. Piping and valves");
@@ -650,26 +650,26 @@ export function buildOffer(): OfferModel {
   ul(
     "Hydrostatic test at 1.5 times the design pressure; NDT to the Piping Design Basis.",
     "Drains, vents, sample points and low-point drainage provided for maintenance and CIP return.",
-    "Pond transfer line to TI-06 in HDPE within the pond area.",
+    "The RO concentrate line 4\"-P-7003-B1A (316L, class ROFA) runs to the battery limit; the pond transfer line beyond the battery limit is excluded (section 15).",
   );
 
   h2("12. Layout, structural and civil");
   ul(
     "Process plot: 13,500 m² on plot U9, adjacent to the pumping station; the plot plan and the 3D model are Annexure F.",
-    "RCC basins and foundations to ACI 350, with the watertightness and crack control of the project civil specification; foundation load data issued to ABG for review.",
-    "Control and equipment buildings, roads and hardstanding within the plot; the evaporation pond of 108.2 ha gross (section 7.11) lies outside plot U9.",
-    "3D model reviews at 30 %, 60 % and 90 % with the Company; layout frozen for construction at the 90 % review.",
+    "RCC basins and foundations to ACI 350; foundation load data issued to ABG.",
+    "Control room, chemical house, analyser house and workshop buildings within the plot; the evaporation pond of 108.2 ha gross (section 7.11) lies outside plot U9.",
+    "3D model reviews at 30 %, 60 % and 90 % with the Company.",
   );
 
   h2("13. Quality control, inspection and testing");
   ul(
     "Quality plan and Inspection and Test Plan issued for approval before fabrication, with hold, witness and surveillance points agreed with the Company and its third party inspector.",
     "Third Party Inspection agency appointed by the Company; Ramsis provides access and notification at the agreed points.",
-    "Material certification: EN 10204 3.1 / 3.2 for pressure parts, lifting attachments and primary structural steel; 2.1 / 2.2 for non-pressure parts; positive material identification on stainless steel wetted parts.",
-    "Fabrication: shop welding to approved WPS and welder qualification; surface preparation, pickling and passivation of stainless steel wetted parts; dimensional checks.",
-    "Testing: hydrostatic test, NDT and dimensional checks on vessels, tanks and piping; rotating machinery type tests to code; noise test (not more than 85 dB(A) at 1 m).",
-    "Functional tests: instrument calibration, cable continuity and megger test, instrument loop test, package leak test (5 psi air) and panel function test.",
-    "Performance test of the complete package during commissioning; equipment released only against a signed release note after Company / TPI clearance.",
+    "Material certification: pressure parts to the ASTM/ASME material specifications of the equipment register; ASME U-stamp on vessels and filter shells, with the Authorised Inspector witnessing every hydrotest.",
+    "Fabrication: 316L TIG/GTAW welding with pickling and passivation of stainless steel wetted parts; duplex 2205 mixer propellers bought as castings; dimensional checks.",
+    "Testing: hydrostatic test, NDT and dimensional checks on vessels, tanks and piping; rotating machinery tests to the applicable API code; noise test (not more than 85 dB(A) at 1 m).",
+    "Functional tests: instrument calibration and loop checks, cable continuity and insulation tests, panel and PLC function test.",
+    "Performance test of the complete package during commissioning.",
     "Manufacturing location: Ramsis Engineering workshop, Kingdom of Bahrain, with the Company's right of inspection at any sub-vendor works. Major sub-vendors are selected from the MRC approved vendors list R1, or submitted for approval where no approved vendor exists (CL-008).",
   );
 
@@ -679,9 +679,9 @@ export function buildOffer(): OfferModel {
   ul(
     "Process design for the 500 m³/h normal capacity with the RFQ §17 overdesign at 550 m³/h: heat and mass balance, PFD, P&ID, equipment datasheets and sizing calculations.",
     "Mechanical design of vessels, tanks and packaged equipment to ASME VIII Div. 1, API 650, API 610, API 675, API 682 and ASME B31.3.",
-    "Detailed engineering and 3D model with 30 %, 60 % and 90 % reviews; hydraulic, surge and NPSH checks.",
+    "Detailed engineering and 3D model with 30 %, 60 % and 90 % reviews; hydraulic and NPSH checks.",
     "Electrical load list, MCC and transformer sizing, cable schedule, earthing and lightning design to IEC and the Electrical Design Basis.",
-    "Instrument index, I/O schedule, safety interlocks and control philosophy (PLC/HMI with DCS interface); process analysers and sample systems.",
+    "Instrument index, I/O schedule, safety interlocks and control philosophy (PLC/HMI with DCS interface); process analysers.",
     "Plant layout on plot U9 (13,500 m²), foundation load data and civil design information for the RCC basins and buildings.",
     "Vendor document review and issue of the construction documentation set (IFC).",
   );
@@ -689,17 +689,17 @@ export function buildOffer(): OfferModel {
   h3("14.2 Manufacture, procurement and supply");
   ul(
     `Chemical drain neutralisation: 2 × ${P.neutralisation.tankVolume} m³ 316L tanks (ASME VIII Div. 1, U-stamp), agitators, NaOH / H2SO4 dosing and the H2S odour-control scrubber V-1010.`,
-    `Oil removal: 2 × API separator with chain skimmers, 2 × CPI separators (${P.oilRemoval.cpiPlates} plates each), 2 × DAF units (${n0(P.oilRemoval.dafRecycle_m3h)} m³/h recycle) with saturators and recycle pumps.`,
-    `Equalisation: ${P.equalisation.tanks} × 2,200 m³ tanks with mixers, oil skimmers and transfer pumps (${P.equalisation.hrt_h} h at 550 m³/h).`,
-    `Biological treatment: ${P.biological.tanks} × 3,000 m³ aeration tanks (SRT ${P.biological.srt_d} d, MLSS ${n0(P.biological.mlss)} mg/L), diffusers, ${P.biological.blowers - 1} duty + 1 standby process blowers, ${P.clarifier.units} × Ø ${P.clarifier.diameter_m} m clarifiers, RAS pumps, biological sludge mixer.`,
+    `Oil removal: 2 × API separator with chain scrapers, 2 × CPI separators (${P.oilRemoval.cpiPlates} plates each), 2 × DAF units (${n0(P.oilRemoval.dafRecycle_m3h)} m³/h recycle) with saturators and recycle pumps.`,
+    `Equalisation: ${P.equalisation.tanks} × 2,200 m³ tanks with mixers and transfer pumps (${P.equalisation.hrt_h} h at 550 m³/h).`,
+    `Biological treatment: ${P.biological.tanks} × 3,000 m³ aeration tanks (SRT ${P.biological.srt_d} d, MLSS ${n0(P.biological.mlss)} mg/L), diffusers, ${P.biological.blowers - 1} duty + 1 standby process blowers, ${P.clarifier.units} × Ø ${P.clarifier.diameter_m} m clarifiers, RAS pumps, anoxic zone mixers AG-4001A-D and basin recirculation pumps P-4001A/B.`,
     `Polishing: ${P.filtration.units} multimedia filters (Ø ${P.filtration.diameter_m} m), ${P.filtration.gacUnits} GAC adsorbers (Ø 4.5 m, 3 m bed) and backwash pumps.`,
-    `Ultrafiltration: ${P.membrane.ufSkids} skids, ${P.membrane.ufModules} modules, ${n0(P.membrane.ufArea_m2)} m² PVDF membranes at 55 LMH.`,
-    `Reverse osmosis: ${P.membrane.roRacks} racks, ${P.membrane.roElements} elements, ${Math.round(P.membrane.roRecovery * 100)} % recovery at ${P.membrane.roFeedPressure_bar} bar; 550 m³/h design feed to ${n0(P.membrane.roPermeate)} m³/h permeate and ${n0(P.membrane.roReject)} m³/h concentrate; high pressure pumps, energy recovery, cartridge filters, CIP and flush systems; permeate and concentrate transfer pumps.`,
-    "Sludge treatment: sludge thickener, 2 decanter centrifuges, polymer preparation unit, cake screw conveyors and skips. Oily and biological sludge are handled separately.",
+    `Ultrafiltration: ${P.membrane.ufSkids} skids, ${P.membrane.ufModules} modules, ${n0(P.membrane.ufArea_m2)} m² PVDF membranes at 55 L/m²·h.`,
+    `Reverse osmosis: ${P.membrane.roRacks} racks, ${P.membrane.roElements} elements, ${Math.round(P.membrane.roRecovery * 100)} % recovery at ${P.membrane.roFeedPressure_bar} bar; 550 m³/h design feed to ${n0(P.membrane.roPermeate)} m³/h permeate and ${n0(P.membrane.roReject)} m³/h concentrate; high pressure pumps P-7001A/B, booster pumps P-7002A/B, permeate transfer pumps P-7003A/B, energy recovery ER-7001 and CIP-7001.`,
+    "Sludge treatment: sludge thickener T-8001, 2 decanter centrifuges CF-8001A/B, polymer make-up skid SK-8001 and sludge transfer pumps P-8001A/B; cake to skips at the battery limit.",
     "Chemical dosing: 8 dosing skids (coagulant, H2O2, polymer, nutrient, antiscalant, NaOCl, acid / caustic) with storage tanks and dosing pumps.",
     "Electrical and instrumentation: MCC, transformer, PLC/HMI package control system with DCS interface, 14 process analysers, instrument air compressors, standby black-start generator, package piping and valves.",
-    "Civil works: RCC basins, foundations, control and equipment buildings, and site preparation within plot U9.",
-    `Evaporation pond (Option 2): lined 1.5 mm HDPE pond of ${n1(P.evaporation.areaWithFreeboard_ha)} ha including perimeter bund, earthworks and concentrate inlet works.`,
+    "Civil works: RCC basins, foundations and control and equipment buildings within plot U9.",
+    `Evaporation pond (Option 2): lined 1.5 mm HDPE pond of ${n1(P.evaporation.areaWithFreeboard_ha)} ha including perimeter bund and earthworks.`,
   );
 
   h3("14.3 Fabrication, delivery, erection and commissioning");
@@ -712,10 +712,10 @@ export function buildOffer(): OfferModel {
 
   h3("14.4 Client scope");
   ul(
-    "Plot U9 (13,500 m²) cleared, levelled and with access roads; land for the evaporation pond (Option 2) and its permits.",
+    "Plot U9 (13,500 m²) cleared, levelled and with access; land for the evaporation pond (Option 2) and its permits.",
     "Electrical power supply up to the package main incoming breaker, and potable / service water at the battery limit.",
-    "Tie-in points outside the battery limit: permeate header to the raw-water RO (TI-05), recovered oil to the refinery slop system, and the sludge cake disposal route.",
-    "Disposal of sludge cake, screenings and pond salt off site, and their transport beyond the battery limit.",
+    "Tie-in points outside the battery limit: permeate header to the raw-water RO, and the sludge cake disposal route.",
+    "Disposal of sludge cake and pond salt off site, and their transport beyond the battery limit.",
     "First fill of chemicals and consumables required for commissioning.",
     "Statutory permits, environmental approvals and the third party inspection agency appointment.",
   );
@@ -723,7 +723,7 @@ export function buildOffer(): OfferModel {
   h2("15. Exclusions / qualifications");
   ul(
     "Interconnecting piping, cabling and tie-ins beyond the package battery limits shown on the PFD / P&ID.",
-    "Off-site transport and disposal of sludge cake, screenings, waste salt and hazardous waste.",
+    "Off-site transport and disposal of sludge cake, waste salt and hazardous waste.",
     "Operation and maintenance manpower after the commissioning period, and consumables after the first fill.",
     "Statutory permits, environmental approvals beyond the project documentation, and bank charges, taxes and VAT.",
     "Land beyond plot U9 and the pond site; any scope not expressly listed in section 14.1 to 14.3.",
@@ -737,8 +737,8 @@ export function buildOffer(): OfferModel {
     "CL-001 — Design ambient -8 °C to 55 °C with a black-bulb temperature of 85 °C; governing minimum design metal temperature -10 °C for carbon steel. The RFQ, BOD-0001 and BOD-0002 state three different minima; the most onerous (-8 °C) is adopted.",
     "CL-002 — Seismic design to the more onerous UBC 1997 basis, Ca 0.12, Cv 0.18, I = 1.25, for all package structures and tank anchorage.",
     "CL-003 — Option 1 (river discharge) is offered only with a deviation to the river chloride and sulphate limits to be agreed with MRC (inlet chloride 1,560 mg/L and sulphate 813 mg/L against limits of 600 and 400 mg/L). Option 2 as offered complies with RFQ §9 without deviation.",
-    "CL-004 — The RFQ gives no numeric outlet limit for sulphide; the design takes the inlet sulphide to nil by oxidation and requests a numeric limit for the guarantee.",
-    "CL-005 — Permeate performance envelope offered as a firm guarantee: pH 6.5 – 8.5, conductivity not more than 1,000 µS/cm, TDS not more than 200 mg/L, chloride not more than 250 mg/L, sulphate not more than 250 mg/L, total hardness not more than 450 mg/L as CaCO3, TSS not more than 1 mg/L, turbidity not more than 1 NTU, BOD5 not more than 2 mg/L, COD not more than 100 mg/L, oil not more than 0.5 mg/L.",
+    "CL-004 — The RFQ §8 river table gives no numeric sulphide limit; the design takes the inlet sulphide to not more than 0.1 mg/L at outlet by oxidation and requests a numeric limit for the guarantee.",
+    "CL-005 — Permeate performance envelope offered as a firm guarantee: pH 6.5 – 8.5, conductivity not more than 1,000 µS/cm, TDS not more than 1,000 mg/L, chloride not more than 250 mg/L, sulphate not more than 250 mg/L, total hardness not more than 450 mg/L as CaCO3, TSS not more than 5 mg/L, turbidity not more than 1 NTU, BOD5 not more than 10 mg/L and COD not more than 100 mg/L.",
     "CL-006 — Motor voltage boundary: MV 3.3 kV at 132 kW and above per BOD-0002 §17; the RFQ wording at 133 kW is aligned to it.",
     "CL-007 — Installed standby applied to critical duty only (feed, recycle, RO high pressure, oxidant dosing, blowers), with one installed spare per train elsewhere plus warehouse spare rotables.",
     "CL-008 — Vendor selection from the MRC approved vendors list R1; where no approved vendor exists, the vendor is submitted for approval.",
@@ -748,10 +748,10 @@ export function buildOffer(): OfferModel {
 
   h2("17. Annexures");
   ul(
-    "Annexure A — Equipment list and datasheets (areas 10 to 90, 44 tagged items).",
+    "Annexure A — Equipment list and datasheets (areas 10 to 99, 44 tagged items).",
     "Annexure B — Process flow diagrams and P&IDs.",
-    "Annexure C — Calculation sheets: process (P-01 to P-12), mechanical and electrical; full inlet analysis.",
-    "Annexure D — Electrical load list and single line diagram.",
+    "Annexure C — Calculation sheets: process (P-01 to P-12), mechanical, piping, instruments, electrical, insulation and structural; full inlet analysis.",
+    "Annexure D — Electrical load list, motor and cable schedule, panel and earthing schedule.",
     "Annexure E — Chemical consumption and utility summary.",
     "Annexure F — Plot plan U9 and 3D model layout.",
     "Annexure G — List of clarifications CL-001 to CL-009.",

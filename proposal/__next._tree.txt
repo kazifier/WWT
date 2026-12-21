@@ -1,0 +1,4 @@
+:HL["/WWT/_next/static/chunks/1u3_c51ctod3d.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"proposal","h":96,"c":"$Q2"}]]
+0:{"b":"QwuGhpwqJkL4MFByBw5wQ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

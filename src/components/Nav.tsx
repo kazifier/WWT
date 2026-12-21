@@ -16,6 +16,7 @@ const links = [
   { href: "/estimate", label: "Estimate" },
   { href: "/pricing", label: "Pricing" },
   { href: "/options", label: "Options" },
+  { href: "/proposal", label: "Offer" },
   { href: "/model", label: "Model & drawings" },
   { href: "/assistant", label: "AI assistant" },
   { href: "/documents", label: "Documents" },

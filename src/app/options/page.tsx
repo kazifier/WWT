@@ -16,6 +16,7 @@ import { process as P } from "@/lib/calc/process";
 import { haWithSqm, plotArea_m2, sqm } from "@/lib/plantLayout";
 import { project } from "@/data/project";
 import { PV_FACTOR } from "@/lib/calc/cost";
+import TechnomakEvaluation from "./TechnomakEvaluation";
 
 const fmtLand = (m2: number) => `${sqm(m2)} (${(m2 / 10_000).toFixed(2)} ha)`;
 const fmtMW = (kw: number) => `${nf(kw / 1000, 2)} MW`;
@@ -586,6 +587,11 @@ export default function OptionsPage() {
           </div>
         </Card>
       </section>
+
+      {/* ---------------------------------------------------------------- */}
+      {/* specialist contractor proposal evaluation                          */}
+      {/* ---------------------------------------------------------------- */}
+      <TechnomakEvaluation />
 
       {/* ---------------------------------------------------------------- */}
       {/* basis & cautions                                                  */}

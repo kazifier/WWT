@@ -14,6 +14,7 @@ import {
   type Verdict,
 } from "@/lib/technomak";
 import { optionEstimates } from "@/lib/calc/cost";
+import { process as P } from "@/lib/calc/process";
 
 const VERDICT: Record<Verdict, { label: string; tone: "green" | "amber" | "rust" | "teal" }> = {
   meets: { label: "Meets", tone: "green" },
@@ -47,7 +48,7 @@ export default function TechnomakEvaluation() {
       {/* ---------------------------------------------------------------- */}
       <div>
         <h3 className="text-[12.5px] font-semibold text-mist-200">
-          6 · Specialist contractor proposal — evaluation against our Option 2
+          Specialist contractor proposal — evaluation against our Option 2
         </h3>
         <p className="mt-1 max-w-4xl text-[11px] leading-relaxed text-mist-400">
           Technical evaluation of the proposal received from {TPS.vendor} ({TPS.ref}, {TPS.date}, {TPS.pages}{" "}
@@ -87,11 +88,115 @@ export default function TechnomakEvaluation() {
       )}
 
       {/* ---------------------------------------------------------------- */}
+      {/* apple-to-apple basis                                              */}
+      {/* ---------------------------------------------------------------- */}
+      <div className="space-y-2">
+        <h4 className="text-[12px] font-semibold text-mist-200">
+          Apple-to-apple basis — common terms and normalised metrics
+        </h4>
+        <Card className="p-3.5">
+          <p className="max-w-4xl text-[10.5px] leading-relaxed text-mist-400">
+            The two offers are not on the same basis as received: different process route, different RO recovery,
+            different annual hours and a supply-only scope. The table below fixes the common basis first, then
+            restates the vendor figures on that basis so the comparison is like-for-like.
+          </p>
+          <div className="mt-2 grid gap-3 lg:grid-cols-2">
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-mist-400">Common basis</div>
+              <ul className="mt-1.5 space-y-1 text-[10.5px] leading-relaxed text-mist-300">
+                <li>Flow: 500 m³/h normal, 550 m³/h design (RFQ §4, §17); 50–110 % flexibility.</li>
+                <li>Feed: RFQ §7 blend (SS 361, O&amp;G 540, TDS 4,040, Cl 1,560, SO₄ 813, COD 1,660, BOD₅ 466, NH₃ 46.6 mg/L).</li>
+                <li>Product: permeate TDS &lt; 200 mg/L, oil &lt; 0.5 mg/L, turbidity &lt; 0.1 NTU (RFQ §9).</li>
+                <li>Ambient −8…55 °C, black-bulb 85 °C (CL-001); design life 20 years min (BOD-0001 §7).</li>
+                <li>Seismic on the more onerous basis (CL-002).</li>
+                <li>Hazardous area: HAC drawing Notes 14/17 — Zone 0 for open basins and oily-water equipment.</li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-mist-400">Adjustments applied to the TPS</div>
+              <ul className="mt-1.5 space-y-1 text-[10.5px] leading-relaxed text-mist-300">
+                <li>Annual hours lifted from 8,410 to 8,760 h/y (pond volume +4.2 %).</li>
+                <li>RO recovery restated at 70 %: concentrate rises from 137.2 to 164.6 m³/h at the same 548.7 m³/h feed.</li>
+                <li>Pond evaporation restated on our 1,603 mm/yr basis (TPS claimed 1,732; its own formula gives 1,281).</li>
+                <li>Sludge restated on the common “all removed oil counts as sludge” basis (TPS separates oily and biological lines).</li>
+                <li>RO pump power restated at ~125 kW shaft per train (TPS shows 110 kW motor / 84.5 kW absorbed).</li>
+                <li>Scope restated on the turnkey basis by adding the excluded lines (section on excluded scope).</li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-3 scroll-x">
+            <table className="grid-table">
+              <thead>
+                <tr>
+                  <th className="min-w-[170px]">Metric</th>
+                  <th className="min-w-[150px]">TPS as offered</th>
+                  <th className="min-w-[170px]">TPS normalised</th>
+                  <th className="min-w-[150px]">Our Option 2</th>
+                  <th className="min-w-[260px]">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="text-mist-300">Annual hours</td>
+                  <td className="text-mist-400">8,410 h/y</td>
+                  <td className="text-mist-200">8,760 h/y</td>
+                  <td className="text-mist-200">8,760 h/y</td>
+                  <td className="text-[10.5px] text-mist-400">Pond volume scales with hours.</td>
+                </tr>
+                <tr>
+                  <td className="text-mist-300">RO recovery</td>
+                  <td className="text-mist-400">75 %</td>
+                  <td className="text-mist-200">70 %</td>
+                  <td className="text-mist-200">70 %</td>
+                  <td className="text-[10.5px] text-mist-400">Concentrate 137.2 → 164.6 m³/h.</td>
+                </tr>
+                <tr>
+                  <td className="text-mist-300">Pond area</td>
+                  <td className="text-mist-400">60.6 / 69.0 ha</td>
+                  <td className="text-mist-200">81.9–90.0 ha</td>
+                                      <td className="text-mist-200">{P.evaporation.areaWithFreeboard_ha} ha</td>
+                  <td className="text-[10.5px] text-mist-400">On the 1,281 mm/yr value their own formula gives; stated 1,732 mm/yr.</td>
+                </tr>
+                <tr>
+                  <td className="text-mist-300">Sludge cake</td>
+                  <td className="text-mist-400">28.8 t/d</td>
+                  <td className="text-mist-200">not stated</td>
+                  <td className="text-mist-200">52.9 t/d</td>
+                  <td className="text-[10.5px] text-mist-400">TPS separates oily and biological lines; ours counts all removed oil as sludge.</td>
+                </tr>
+                <tr>
+                  <td className="text-mist-300">RO pump power</td>
+                  <td className="text-mist-400">84.5 kW absorbed/train</td>
+                  <td className="text-mist-200">~125 kW shaft/train</td>
+                  <td className="text-mist-200">in estimate</td>
+                  <td className="text-[10.5px] text-mist-400">Hydraulic duty is 99.7 kW at 182.9 m³/h and 200 m.</td>
+                </tr>
+                <tr>
+                  <td className="text-mist-300">Plant power</td>
+                  <td className="text-mist-400">1,171.9 kW</td>
+                  <td className="text-mist-200">≥ 1,292 kW</td>
+                  <td className="text-mist-200">in estimate</td>
+                  <td className="text-[10.5px] text-mist-400">Plus ~120 kW for the RO pumps.</td>
+                </tr>
+                <tr>
+                  <td className="text-mist-300">Plot area</td>
+                  <td className="text-mist-400">0.95 ha</td>
+                  <td className="text-mist-200">0.95 ha</td>
+                  <td className="text-mist-200">1.35 ha</td>
+                  <td className="text-[10.5px] text-mist-400">TPS cites two U9 plots; ours is the plant layout.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+
+      {/* ---------------------------------------------------------------- */}
       {/* comparison table                                                  */}
       {/* ---------------------------------------------------------------- */}
       <div className="space-y-2">
         <h4 className="text-[12px] font-semibold text-mist-200">
-          6.1 · Our Option 2 against TPS 9060-2026 Rev 0, line by line
+          Line by line: our Option 2 against TPS 9060-2026 Rev 0
         </h4>
         <Card className="overflow-hidden">
           <div className="scroll-x">
@@ -118,15 +223,45 @@ export default function TechnomakEvaluation() {
         <p className="text-[10px] leading-relaxed text-mist-400">
           Our figures are read from the process sheets P-01 to P-12 and the Option 2 estimate; the vendor figures
           are transcribed from the TPS text and Annexures 1, 4, 5 and 6. Where the TPS contradicts itself, both
-          values are shown and the conflict is listed in 6.4.
+          values are shown and the conflict is listed in the errors and loopholes section.
         </p>
+      </div>
+
+      {/* ---------------------------------------------------------------- */}
+      {/* errors and loopholes (at a glance)                                */}
+      {/* ---------------------------------------------------------------- */}
+      <div className="space-y-2">
+        <h4 className="text-[12px] font-semibold text-mist-200">
+          Errors and loopholes — at a glance
+        </h4>
+        <Card className="p-3.5">
+          <p className="max-w-4xl text-[10.5px] leading-relaxed text-mist-400">
+            A short list of the items that must be closed before the two offers can be compared on a like-for-like
+            basis. Full text, references and required actions are in the section below.
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {findings
+              .filter((f) => f.severity === "High")
+              .map((f) => (
+                <li key={f.ref + f.title} className="flex gap-2 text-[10.5px] leading-relaxed text-mist-300">
+                  <Badge tone={SEVERITY_TONE[f.severity]}>{f.severity}</Badge>
+                  <span className="font-mono text-[9.5px] text-teal-300">{f.ref}</span>
+                  <span>{f.title}</span>
+                </li>
+              ))}
+          </ul>
+          <p className="mt-2 text-[10px] leading-relaxed text-mist-400">
+            Plus {findings.filter((f) => f.severity === "Medium").length} medium and{" "}
+            {findings.filter((f) => f.severity === "Low").length} low severity items — see the detail below.
+          </p>
+        </Card>
       </div>
 
       {/* ---------------------------------------------------------------- */}
       {/* compliance                                                        */}
       {/* ---------------------------------------------------------------- */}
       <div className="space-y-2">
-        <h4 className="text-[12px] font-semibold text-mist-200">6.2 · Compliance with the RFQ and our design basis</h4>
+        <h4 className="text-[12px] font-semibold text-mist-200">Compliance with the RFQ and our design basis</h4>
         <Card className="overflow-hidden">
           <div className="scroll-x">
             <table className="grid-table">
@@ -166,7 +301,7 @@ export default function TechnomakEvaluation() {
       {/* strengths                                                         */}
       {/* ---------------------------------------------------------------- */}
       <div className="space-y-2">
-        <h4 className="text-[12px] font-semibold text-mist-200">6.3 · Points in the vendor&apos;s favour</h4>
+        <h4 className="text-[12px] font-semibold text-mist-200">Points in the vendor&apos;s favour</h4>
         <Card className="p-3.5">
           <ul className="space-y-1.5">
             {strengths.map((s) => (
@@ -180,11 +315,11 @@ export default function TechnomakEvaluation() {
       </div>
 
       {/* ---------------------------------------------------------------- */}
-      {/* findings                                                          */}
+      {/* findings detail                                                   */}
       {/* ---------------------------------------------------------------- */}
       <div className="space-y-2">
         <h4 className="text-[12px] font-semibold text-mist-200">
-          6.4 · Findings — arithmetic, scope and internal consistency
+          Errors and loopholes — detail
         </h4>
         <Card className="overflow-hidden">
           <div className="divide-y divide-line/70">
@@ -211,7 +346,7 @@ export default function TechnomakEvaluation() {
       {/* ---------------------------------------------------------------- */}
       <div className="space-y-2">
         <h4 className="text-[12px] font-semibold text-mist-200">
-          6.5 · Scope the TPS excludes — carried in our Option 2 estimate
+          Scope the TPS excludes — carried in our Option 2 estimate
         </h4>
         {isInternal ? (
           <Card className="p-3.5" data-commercial>
@@ -278,7 +413,7 @@ export default function TechnomakEvaluation() {
       {/* ---------------------------------------------------------------- */}
       <div className="space-y-2">
         <h4 className="text-[12px] font-semibold text-mist-200">
-          6.6 · Actions to close before a like-for-like comparison
+          Actions to close before a like-for-like comparison
         </h4>
         <Card className="p-3.5">
           <ol className="space-y-1.5">

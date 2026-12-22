@@ -36,6 +36,7 @@ const OWNED = [
   "pricing",
   "procurement",
   "proposal",
+  "technomak",
   "index.html",
   "index.txt",
   "404.html",

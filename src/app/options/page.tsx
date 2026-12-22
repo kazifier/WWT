@@ -16,7 +16,7 @@ import { process as P } from "@/lib/calc/process";
 import { haWithSqm, plotArea_m2, sqm } from "@/lib/plantLayout";
 import { project } from "@/data/project";
 import { PV_FACTOR } from "@/lib/calc/cost";
-import TechnomakEvaluation from "./TechnomakEvaluation";
+import Link from "next/link";
 
 const fmtLand = (m2: number) => `${sqm(m2)} (${(m2 / 10_000).toFixed(2)} ha)`;
 const fmtMW = (kw: number) => `${nf(kw / 1000, 2)} MW`;
@@ -591,7 +591,16 @@ export default function OptionsPage() {
       {/* ---------------------------------------------------------------- */}
       {/* specialist contractor proposal evaluation                          */}
       {/* ---------------------------------------------------------------- */}
-      <TechnomakEvaluation />
+      <section className="space-y-2">
+        <h3 className="text-[12.5px] font-semibold text-mist-200">6 · Specialist contractor proposal — evaluation</h3>
+        <Callout title="Moved to its own page" tone="teal">
+          The Technomak TPS 9060-2026 Rev 0 evaluation (apple-to-apple comparison, RFQ compliance, strengths,
+          errors and loopholes, excluded scope and actions) now lives on its own page so it can be read on its own.
+          <Link href="/technomak" className="ml-1 font-semibold text-teal-300 underline">
+            Open the Technomak comparison →
+          </Link>
+        </Callout>
+      </section>
 
       {/* ---------------------------------------------------------------- */}
       {/* basis & cautions                                                  */}
